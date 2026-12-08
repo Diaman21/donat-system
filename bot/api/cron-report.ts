@@ -7,6 +7,7 @@ import {
   violationsLines,
   boundaryShiftLines,
   idleLines,
+  regimeAlarmLines,
 } from '../src/handlers/corridor.js';
 import { weeklyLines } from '../src/handlers/weekly.js';
 import { cardSummaryLines } from '../src/handlers/card.js';
@@ -65,6 +66,8 @@ export default async function handler(req: any, res: any): Promise<void> {
         },
         telegram,
         // что ушло бы Тиму в тему «👤 Аккаунты» (null — аккаунтов 2+, молчим)
+        // тревога «смена режима», как она ушла бы в сводку ([] — серии нет)
+        regime: await regimeAlarmLines().catch((e) => [`ошибка: ${String(e).slice(0, 200)}`]),
         accountsReminder: await accountsReminderText().catch((e) => `ошибка: ${String(e).slice(0, 200)}`),
       }),
     );
@@ -89,7 +92,9 @@ export default async function handler(req: any, res: any): Promise<void> {
     // запросов к Neon, а функция на Vercel ограничена по времени: если она
     // не успеет, сводка за день просто не придёт. Последовательный сбор
     // тратил бы секунды на ожидание сети впустую.
-    const [violations, idle, shift, card, period, accounts, phonesNow, weekly, stats] = await Promise.all([
+    const [regime, violations, idle, shift, card, period, accounts, phonesNow, weekly, stats] = await Promise.all([
+      // 🚨 Крупные умирают подряд по правилам (с 09.12.2026). Пусто, пока серии нет.
+      regimeAlarmLines(),
       violationsLines(24),
       // Пусто, пока никто не простаивает дольше порога.
       idleLines(),
@@ -110,6 +115,8 @@ export default async function handler(req: any, res: any): Promise<void> {
 
     const parts = [
       '🕛 Ежедневная сводка',
+      // Первым: 19–29.11 восемь смертей подряд «по правилам» сводка не замечала.
+      ...(regime.length ? ['', ...regime] : []),
       ...(violations.length ? ['', ...violations] : []),
       // Простой выше нарушений по частоте: за три недели так сгорело
       // 39 слотов из 78 — больше, чем принесли все тридцатки за период.

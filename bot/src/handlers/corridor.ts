@@ -4,11 +4,12 @@ import type { AppContext } from '../context.js';
 import { requireOperator } from './start.js';
 import { DANGER_EUR, CORRIDOR_MIN_H, IDLE_WARN_H, WITHDRAW_DAYS, smallsLeft } from './interval.js';
 import { assessZone, type ZoneVerdict } from './anomaly.js';
-import { parsePhoneModel } from './phone-model.js';
+import { parsePhoneModel, modelGroup } from './phone-model.js';
 import { hhmmMsk, cycleDayMsk } from '../format.js';
 import type { PurchaseResultValue } from '../db/schema.js';
 import { asDeathReason } from './death.js';
-import { ZONES } from './zones.js';
+import { ZONES, RULES } from './zones.js';
+import { regimeStreak, regimeLines } from './regime.js';
 import { fmtRate } from './stats-math.js';
 import { loadActivePhones } from './slot-notify.js';
 import { phoneSlot } from './slots.js';
@@ -375,12 +376,26 @@ export async function modelLines(): Promise<string[]> {
   return out;
 }
 
+/**
+ * 🚨 «Смена режима» (09.12.2026): крупные умирают подряд по правилам коридора.
+ * Пусто, пока серии нет. Чистая часть и пороги — regime.ts.
+ */
+export async function regimeAlarmLines(all?: Att[]): Promise<string[]> {
+  const atts = all ?? (await attempts());
+  const isClean = (a: Att) =>
+    a.gap == null ||
+    !RULES.some((r) => r.violates({ ...a, gap: a.gap! }, modelGroup(parsePhoneModel(a.label)) === 'pro'));
+  return regimeLines(regimeStreak(atts, isClean));
+}
+
 export async function showCorridor(ctx: AppContext): Promise<void> {
   if (!(await requireOperator(ctx))) return;
 
   const all = await attempts();
   const att = all.filter((a) => a.gap != null); // у первой покупки телефона интервала нет
   const lines: string[] = [`🟢 Зелёный коридор — пересчёт по данным`, ''];
+  const regime = await regimeAlarmLines(all);
+  if (regime.length) lines.push(...regime, '');
 
   // ---------- 1. Расклад «интервал × сумма» ----------
   const cell = (shortGap: boolean, over: boolean) =>
