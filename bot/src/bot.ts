@@ -188,11 +188,9 @@ export function createBot(token: string = env.botToken): Bot<AppContext> {
   bot.hears(/Подготовленные$/, listPrepared);
   bot.hears(/Поиск по IMEI$/, startFindPhone);
   bot.hears(/Отчёты$/, showReportsHub); // «📊 Отчёты» — с 10.11.2026
-  // Три кнопки, которые «📊 Отчёты» заменил: остаются на переходе — у кого на
-  // экране ещё старая клавиатура, первое нажатие должно сработать.
-  bot.hears(/Статистика$/, showStats);
-  bot.hears(/Последние$/, showRecent);
-  bot.hears(/Отчёт$/, startReport);
+  // «Статистика», «Последние», «Отчёт» (заменены «📊 Отчёты») узнавались на переходе
+  // до 09.12.2026; команды /stats, /recent, /period остаются.
+  // «ВК» — кнопки в меню нет (на паузе), слово узнаётся: вернётся ВК — вернётся кнопка.
   bot.hears(/ВК$/, showVkReport);
   bot.hears(/Удалить последнюю$/, startDeleteLast);
   bot.hears(/Бюджет на карте$/, showCard);

@@ -1,0 +1,241 @@
+<!doctype html>
+<!--
+  Памятка оператору (Тиму): что есть в боте и где нажимать.
+  Исходник страницы https://claude.ai/artifact/XoRV83uXvnQBnKK39DUP69 (публичная ссылка).
+  Копия в репозитории с 09.12.2026: исходник жил во временной папке ассистента и пропал.
+  Правка: меняешь этот файл → публикуешь заново (или отдаёшь Тиму файлом).
+  Не описано: удаление подготовленного телефона с аккаунтом и «👌 лучше с» (12.11),
+  тревога «смена режима» (09.12).
+-->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бот закупок: памятка Тиму</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: одна колонка ~68ch; каждая функция — блок «что это → где нажать → как выглядит» с «пузырём» Telegram. */
+:root {
+  --bg: #f5f7f6;
+  --surface: #ffffff;
+  --fg: #1b2420;
+  --muted: #5b6a63;
+  --line: #dde4e0;
+  --accent: #1e7a5a;
+  --accent-soft: #e2f1ea;
+  --bubble: #ffffff;
+  --chat: #dce7e2;
+  --font-display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111715; --surface: #18201d; --fg: #e4ebe7; --muted: #98a8a0; --line: #2a3530;
+    --accent: #6fd0a8; --accent-soft: #1b3229; --bubble: #1f2925; --chat: #0d1311; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #18201d; --fg: #e4ebe7; --muted: #98a8a0; --line: #2a3530;
+  --accent: #6fd0a8; --accent-soft: #1b3229; --bubble: #1f2925; --chat: #0d1311; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 36px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 600 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(26px, 5vw, 34px)/1.15 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font: 700 19px/1.3 var(--font-display); margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 17px; }
+ul, ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 68ch; }
+.feature { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 14px; }
+.new { font: 600 12px/1 var(--font-body); padding: 5px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; margin-left: 6px; }
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.btn { font: 600 13px/1 var(--font-body); padding: 7px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.arrow { color: var(--muted); }
+.chat { background: var(--chat); border-radius: 12px; padding: 16px; display: grid; gap: 8px; overflow-x: auto; }
+.chat-label { font-size: 12px; color: var(--muted); }
+.bubble {
+  background: var(--bubble); border-radius: 12px 12px 12px 4px; padding: 10px 14px;
+  font: 14px/1.5 var(--font-body); white-space: pre-wrap; max-width: 520px; min-width: 0;
+  box-shadow: 0 1px 1px rgba(0,0,0,.08); font-variant-numeric: tabular-nums;
+}
+/* Меню бота — как reply-клавиатура Telegram: ряды кнопок во всю ширину. */
+.kb { display: grid; gap: 6px; max-width: 520px; }
+.kb-row { display: flex; gap: 6px; }
+.kb-row span {
+  flex: 1 1 0; min-width: 0; text-align: center; padding: 9px 6px; border-radius: 8px;
+  background: var(--bubble); box-shadow: 0 1px 1px rgba(0,0,0,.08);
+  font: 500 13px/1.25 var(--font-body); overflow-wrap: anywhere;
+}
+.kb-row span.hl { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.note { color: var(--muted); font-size: 14px; }
+@media (max-width: 560px) { .feature { padding: 18px; } }
+</style>
+</head><body>
+<main>
+  <header>
+    <span class="eyebrow">@donat_system_bot · октябрь–ноябрь 2026</span>
+    <h1>Что нового в боте и где это нажимать</h1>
+    <p class="lead">Тим, ниже всё новое в боте: что каждая функция делает, где её найти и как она выглядит. Самое свежее, с 10 ноября, — новое меню и ежедневные напоминания об аккаунтах. Они первыми.</p>
+  </header>
+
+  <section class="feature">
+    <h2>🧭 Меню стало короче<span class="new">10.11</span></h2>
+    <p>Кнопки «📊 Статистика», «📅 Отчёт» и «📋 Последние» объединены в одну — «📊 Отчёты». Меню теперь в 4 ряда.</p>
+    <div class="chat" aria-label="Новое меню бота">
+      <span class="chat-label">Меню внизу экрана</span>
+      <div class="kb">
+        <div class="kb-row"><span>📥 Заказы</span><span>🛒 Без заказа</span></div>
+        <div class="kb-row"><span>➕📱 Телефон</span><span>☎️ Телефоны</span><span>🧰 Подготовленные</span></div>
+        <div class="kb-row"><span class="hl">📊 Отчёты</span><span>👤 Акки</span><span>💳 Бюджет на карте</span></div>
+        <div class="kb-row"><span>🔍 Поиск по IMEI</span><span>❌ Удалить последнюю</span></div>
+      </div>
+    </div>
+    <p>«📊 Отчёты» спрашивает, что показать:</p>
+    <ul>
+      <li><b>📊 Сводка</b> — бывшая «Статистика»: €, покупки, телефоны за сутки, 7 дней или всё время.</li>
+      <li><b>📅 По дням</b> — бывший «Отчёт»: день или период, дальше телефоны дня.</li>
+      <li><b>📋 Последние записи</b> — 10 последних закупок, проверить, что вбили верно.</li>
+    </ul>
+    <p class="note">Если бот пишет «запись могла пройти — проверь», под сообщением теперь есть кнопка «📋 Последние записи»: проверка в одно нажатие. Новое меню появляется после любого ответа бота; старые кнопки «Статистика», «Отчёт», «Последние» с 09.12 больше не работают.</p>
+  </section>
+
+  <section class="feature">
+    <h2>👤 Аккаунты<span class="new">обновлено 10.11</span></h2>
+    <p>Готовые аккаунты больше не нужно кидать Боре в личку. Есть два способа, выбирай удобный.</p>
+    <ul>
+      <li><b>Прямо в тему «👤 Аккаунты».</b> Пиши аккаунт обычным сообщением, как раньше писал Боре. Бот через секунду заменит его своим постом с номером: твоё сообщение исчезнет, на его месте появится «👤 Аккаунт #N». Если пост бота появился, аккаунт записан.</li>
+      <li><b>Через бота в личке:</b> «👤 Акки» → «➕ Добавить аккаунт» → текст. Результат тот же.</li>
+    </ul>
+    <p class="note">Одно сообщение — один аккаунт. Если твоё сообщение в теме так и осталось без поста бота, аккаунт не записан — напиши Боре.</p>
+    <div class="chat" aria-label="Пример поста об аккаунте">
+      <span class="chat-label">Тема «👤 Аккаунты» · пример</span>
+      <div class="bubble">👤 Аккаунт #12 — готов к регистрации
+&lt;твой текст об аккаунте&gt;
+добавил @timka_mir · 02.11 14:20
+📦 Готово к регистрации: 3</div>
+    </div>
+    <ul>
+      <li>Пиши так же, как раньше писал Боре: бот публикует текст как есть.</li>
+      <li>Когда Боря зарегистрирует аккаунт, пост в теме сам поменяется на «✅ зарегистрирован», с телефоном, на который его зарегистрировали. Теперь Боря выбирает аккаунт сразу, когда добавляет телефон в бота.</li>
+      <li>Ошибся при добавлении — нажми «🗑 #12» в списке и подтверди. Аккаунт отменится, пост пометится «отменён».</li>
+    </ul>
+    <h2>Напоминания: каждый день, пока не добавишь</h2>
+    <p>Когда готовых аккаунтов остаётся <b>1 или 0</b>, бот тегает тебя в теме «👤 Аккаунты» сразу, а потом <b>каждый день в 12:00</b>, пока их снова не станет больше одного. Добавил аккаунты, стало 2 и больше — напоминания прекращаются сами, нажимать ничего не нужно.</p>
+    <div class="chat" aria-label="Пример напоминания об аккаунтах">
+      <span class="chat-label">Тема «👤 Аккаунты» · 12:00</span>
+      <div class="bubble">⚠️ Остался 1 готовый аккаунт — @timka_mir нужно сделать ещё.</div>
+      <div class="bubble">🔴 Аккаунты закончились — @timka_mir нужно сделать новые.</div>
+    </div>
+    <p class="note">Эти напоминания тегают только тебя: аккаунты делаешь ты.</p>
+  </section>
+
+  <section class="feature">
+    <h2>☎️ Экран «Телефоны»<span class="new">обновлено 10.11</span></h2>
+    <p>Каждый телефон — отдельная карточка. Сразу видно карту, почту аккаунта, когда была последняя покупка и сколько ждать до следующей безопасной €100 и €30.</p>
+    <div class="where"><span class="btn">☎️ Телефоны</span></div>
+    <div class="chat" aria-label="Пример карточки телефона">
+      <span class="chat-label">Одна карточка из списка · пример</span>
+      <div class="bubble">━━━━━━━━━━━━━━━━━━
+<b>📱 …5986 «ЧЕРНЫЙ 13 ПРО»</b>
+€611 · 9 покупок · в работе с 11.10 · прошло 8 из 14 дн
+🕒 <b>Последняя: Massive €100 ✅ · 19.10 12:02</b> (11 ч 50 мин назад)
+💳 Карта: 2850
+📧 anna.muster@mail.de
+⏳ €100 — через 8 ч 9 мин (20.10 08:02) · €30 — через 8 ч 9 мин (20.10 08:02)
+━━━━━━━━━━━━━━━━━━</div>
+    </div>
+    <ul>
+      <li>«📧» — почта аккаунта, зарегистрированного на этот телефон. Показывается только она, весь текст аккаунта — нет. Та же строка есть в «🧰 Подготовленные». Нет строки — аккаунт к телефону не привязан.</li>
+      <li>«⏳ … можно сейчас» — по правилам коридора покупать уже безопасно.</li>
+      <li>«‼️ пора выводить» — прошло 14 дней: не покупаем, выводим.</li>
+      <li>На разогреве вместо «⏳» показано «день 1 из 2» или «день 2 из 2».</li>
+      <li>Кнопки под списком теперь не пропадают: открыл историю одного телефона — у остальных кнопки на месте.</li>
+    </ul>
+  </section>
+
+  <section class="feature">
+    <h2>💳 Карта телефона</h2>
+    <p>Когда переводишь телефон из подготовленных в работу (или сразу добавляешь новый в работу), бот спрашивает последние 4 цифры карты, привязанной к нему для оплаты. Без них телефон в работу не уйдёт.</p>
+    <div class="where"><span class="btn">🧰 Подготовленные</span><span class="arrow">→</span><span class="btn">▶️ В работу</span><span class="arrow">→</span><span>4 цифры карты, например 2850</span></div>
+    <ul>
+      <li>Карта видна в карточке телефона: «💳 Карта: 2850».</li>
+      <li>Вписать или сменить карту телефону, который уже в работе: «☎️ Телефоны» → «💳 Карта» под нужным телефоном.</li>
+      <li>Пиши только последние 4 цифры — полный номер бот не примет.</li>
+      <li>Если у телефона из резерва ещё нет аккаунта, после карты бот спросит, какой аккаунт к нему привязать. Можно выбрать «Без аккаунта».</li>
+    </ul>
+  </section>
+
+  <section class="feature">
+    <h2>📊 Итоги отчётного периода</h2>
+    <p>Бот считает, сколько мы сделали с прошлого расчёта: Furious €30, Furious €105 и Massive €100, сумму в € и сколько заказов закрыто. Разогрев €2 в итогах периода не показывается. Считаются только прошедшие покупки ✅.</p>
+    <div class="where"><span class="btn">📥 Заказы</span><span class="arrow">→</span><span class="btn">📊 Итоги периода</span></div>
+    <div class="chat" aria-label="Пример итогов периода">
+      <span class="chat-label">Пример · цифры на 22.10</span>
+      <div class="bubble">📊 Отчётный период с 21.09 (32 дня)
+   Furious €30 ×15 — €450
+   Furious €105 ×5 — €525
+   Massive €100 ×25 — €2500
+   Итого: 45 покупок · €3475 (без разогрева)
+   Заказов закрыто: 43</div>
+    </div>
+    <ol>
+      <li>Когда подвели итог и рассчитались, нажмите <b>«✅ Расчёт произведён — обнулить»</b>. Бот переспросит — подтвердите.</li>
+      <li>Новый период начнётся с этой минуты, а итог закрытого уйдёт в группу, в тему 📊 Сводки. Так он не потеряется.</li>
+      <li>Обнулить может любой из нас. Если нажать дважды, второй раз ничего не сделает.</li>
+    </ol>
+    <p class="note">Те же цифры каждый день в сводке в 12:00. В последний день месяца там будет одна строка-напоминание. Если расчёт переносим, ничего не делаем: период закроется, только когда нажмём кнопку.</p>
+    <p class="note"><b>📈 За всё время</b> (кнопка рядом) — то же самое с первого дня учёта, с июня. Здесь разогрев €2 тоже показан.</p>
+  </section>
+
+  <section class="feature">
+    <h2>⏰ Напоминания о слотах под сотню</h2>
+    <p>После сотни телефону нужно около 20 часов паузы. Когда пауза прошла и можно делать следующую €100, бот пишет в группу и тегает нас обоих.</p>
+    <div class="where"><span class="btn">Группа Pattern_analyst</span><span class="arrow">→</span><span class="btn">тема 📥 Заказы</span></div>
+    <div class="chat" aria-label="Пример напоминания">
+      <span class="chat-label">Так приходит в группу · пример, время условное</span>
+      <div class="bubble">⏰ Слот под €100 открыт
+━━━━━━━━━━━━━━━━━━
+📱 …9241 «Серый 16 Про Макс» — можно с 22.10 10:17
+   прошло 6 из 14 дн · последняя покупка 21.10 14:17
+━━━━━━━━━━━━━━━━━━
+📥 Открытых заказов: 2
+👉 @Boris_donat @timka_mir</div>
+    </div>
+    <ul>
+      <li>Только когда есть открытые заказы.</li>
+      <li>Только с 9:00 до 24:00. Ночью бот молчит: то, что открылось ночью, придёт после 9 утра.</li>
+      <li>Бот проверяет слоты раз в 15 минут, так что напоминание может прийти чуть позже времени «можно с».</li>
+      <li>По каждому телефону один раз. Следующее напоминание — только после новой покупки на нём.</li>
+      <li>Телефоны, которым уже 14 дней, бот не зовёт: их пора выводить.</li>
+    </ul>
+  </section>
+
+  <section class="feature">
+    <h2>💳 Бюджет на карте</h2>
+    <p>Сколько денег на карте и что вернётся после выката. Покупки ✅ вычитаются сами, деньги выкаченного телефона прибавляются сами через 48 часов.</p>
+    <div class="where"><span class="btn">💳 Бюджет на карте</span><span class="arrow">или</span><span class="btn">/budget</span></div>
+    <ul>
+      <li>Если сумма на карте не сходится, нажмите «✏️ Исправить сумму» и впишите, сколько реально.</li>
+      <li>Если после выката вернулось не всё или раньше срока, нажмите «✏️ Возврат …» или «💶 Пришёл …».</li>
+      <li>Когда на карте меньше €250 даже с возвратами, сводка покажет 🔴 и подскажет, какой телефон выгоднее выкатить.</li>
+    </ul>
+  </section>
+
+  <section class="feature">
+    <h2>📡 Сотни — через Wi-Fi<span class="new">цифры на 09.11</span></h2>
+    <p>С середины октября сотни почти все идут через Wi-Fi, а за последнюю неделю — только через него. Спасибо, так и продолжаем.</p>
+    <ul>
+      <li>За всё время на сотнях телефон терялся (💀 или 🔐) через мобильный в 4 случаях из 24, это <b>17%</b>. Через Wi-Fi — в 7 из 104, это <b>7%</b>.</li>
+      <li>С 13 августа, когда работаем по протоколу, разница меньше, но мобильных сотен было всего 19 — для вывода этого мало. Поэтому правило остаётся: сотни — через Wi-Fi.</li>
+    </ul>
+  </section>
+</main>
+</body></html>
